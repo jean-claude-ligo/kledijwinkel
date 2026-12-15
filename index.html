@@ -10,7 +10,8 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;display:flex;flex-direction:column;align-items:center;padding:0 16px 16px;gap:14px}
 header{width:calc(100% + 32px);background:#fff;border-bottom:5px solid var(--turq);padding:12px 16px;display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
-header b{color:var(--turq);font-size:1.5rem;letter-spacing:.5px}
+header b{color:var(--turq);font-size:1.5rem;letter-spacing:.5px;align-self:center}
+header b img{height:40px;width:auto;display:block}
 h1{margin:0;font-size:1.4rem;color:var(--blue)}
 #sub{font-size:1.1rem;color:var(--grey)}
 button{font-family:inherit}
@@ -18,7 +19,7 @@ button{font-family:inherit}
 </style>
 </head>
 <body>
-<header><b>Ligo</b><h1>In de winkel</h1><span id="sub"></span></header>
+<header><b id="brand">Ligo</b><h1>In de winkel</h1><span id="sub"></span></header>
 
 <style>
 #menu{display:grid;gap:12px;width:100%;max-width:640px;margin-top:6px}
@@ -104,20 +105,21 @@ button{font-family:inherit}
    Zet elke kleur hieronder bij "kleuren" (precies zoals in de bestandsnaam).
    .jpg .jpeg .png .webp .avif mogen. Geen afbeelding = tekening
    (de oefeningen met kleur gebruiken alleen kledingstukken met een foto).
-   Optioneel: img/verkoper.png = de persoon in de winkel (oefening 3–5).
+   Optioneel: img/verkoper.png = de persoon in de winkel (oefening 4–6).
+   Optioneel: img/ligo-logo.svg of .png = het logo bovenaan (anders staat er "Ligo" in tekst).
 
    w       : het woord. Gebruik de-woorden (de verkoper zegt "Past de ...?").
    kleuren : kleuren waarvan er een foto is.
    prijzen : mogelijke prijzen in euro voor oefening 5 (het spel kiest er één).
    alt     : woorden die de spraakherkenning soms hoort in plaats van het juiste woord. */
 const ITEMS=[
- {w:"sok",   kleuren:["zwart","geel","blauw","roze"],   prijzen:[3,4,5],        alt:["sock","zok","sog","zog"]},
- {w:"trui",  kleuren:["rood","groen","geel","grijs"],   prijzen:[20,25,30,35],  alt:["truij","truy"]},
- {w:"broek", kleuren:["blauw","groen","paars","rood"],  prijzen:[25,30,40],     alt:["broeke","broeck"]},
- {w:"jurk",  kleuren:["blauw","groen","zwart","wit"],   prijzen:[30,40,45,50],  alt:["jurrk","yurk"]},
- {w:"rok",   kleuren:["blauw","roze","bruin","groen"],  prijzen:[20,25,30],     alt:["rock","rog","rook","roc"]},
- {w:"riem",  kleuren:["bruin","wit","zwart","blauw"],   prijzen:[10,12,15],     alt:["rieme","riehm"]},
- {w:"jas",   kleuren:["grijs","zwart","groen","rood"],  prijzen:[35,40,45,50],  alt:["jazz","jaz","jass"]}
+ {w:"sok",   kleuren:["zwart","geel","blauw","roze"],prijzen:[3,4,5],        alt:["sock","zok","sog","zog"]},
+ {w:"trui",  kleuren:["rood","groen","geel","grijs"],prijzen:[20,25,30,35],  alt:["truij","truy"]},
+ {w:"broek", kleuren:["blauw","groen","paars","rood"],prijzen:[25,30,40],     alt:["broeke","broeck"]},
+ {w:"jurk",  kleuren:["blauw","groen","zwart","wit"],prijzen:[30,40,45,50],  alt:["jurrk","yurk"]},
+ {w:"rok",   kleuren:["blauw","roze","bruin","groen"],prijzen:[20,25,30],     alt:["rock","rog","rook","roc"]},
+ {w:"riem",  kleuren:["bruin","wit","zwart","blauw"],prijzen:[10,12,15],     alt:["rieme","riehm"]},
+ {w:"jas",   kleuren:["grijs","zwart","groen","rood"],prijzen:[35,40,45,50],  alt:["jazz","jaz","jass"]}
 ];
 // kleur -> vorm met -e ("een rode trui"). Nieuwe kleur? Voeg ze hier toe.
 const KLEUR_E={zwart:"zwarte",geel:"gele",rood:"rode",groen:"groene",blauw:"blauwe",paars:"paarse",
@@ -533,6 +535,9 @@ function showMenu(){
  $("all").style.display=m?"block":"none";
 }
 showMenu();window.addEventListener("hashchange",showMenu);
+// officieel logo, als het in de map img staat
+(async()=>{for(const e of ["svg","png","webp","jpg"]){const s=await tryLoad(IMG_DIR+"ligo-logo."+e);
+ if(s){const b=$("brand");b.textContent="";const im=new Image();im.alt="Ligo";im.src=s;b.appendChild(im);return}}})();
 document.querySelectorAll(".ex").forEach(b=>b.onclick=()=>begin(+b.dataset.ex));
 $("all").onclick=e=>{e.preventDefault();history.replaceState(null,"",location.pathname);showMenu()};
 $("again").onclick=()=>{if(phase==="done")begin(ex);else askAgain(true)};
