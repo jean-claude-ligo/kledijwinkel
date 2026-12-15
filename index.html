@@ -59,24 +59,26 @@ h1{margin:0;font-size:1.4rem;color:var(--blue)}
 /* ===== AANPASSEN =====
    EIGEN AFBEELDINGEN: zet ze in de map "img" naast dit bestand.
    Naam = woord-kleur, bv.  img/trui-rood.jpg   img/sok-zwart.png
-   De kleur vul je hieronder in bij "kleur" (precies zoals in de bestandsnaam).
-   Laat je "kleur" leeg, dan zoekt het spel gewoon img/trui.jpg.
+   Zet elke kleur hieronder bij "kleuren" (precies zoals in de bestandsnaam).
+   Elke ronde kiest het spel willekeurig één van die kleuren.
+   Nieuwe foto? Upload hem en voeg de kleur toe aan de lijst.
+   Laat je "kleuren" leeg ([]), dan zoekt het spel gewoon img/trui.jpg.
    .jpg, .jpeg, .png en .webp mogen allemaal. Geen afbeelding gevonden = tekening.
    Let op: kleine letters, geen spaties.
    Optioneel: img/verkoper.png = de persoon links in de winkel.
 
    w     : het woord. Gebruik de-woorden (de verkoper zegt "Past de ...?").
-   kleur : de kleur van het kledingstuk op de foto (ook bruikbaar voor een latere kleuroefening).
-   alt   : woorden die de spraakherkenning soms hoort in plaats van het juiste woord.
-   img   : optioneel een volledige foto-URL; die gaat voor op de map "img". */
+   kleuren : de kleuren waarvan er een foto is (ook bruikbaar voor een latere kleuroefening).
+   alt     : woorden die de spraakherkenning soms hoort in plaats van het juiste woord.
+   img     : optioneel een volledige foto-URL; die gaat voor op de map "img". */
 const ITEMS=[
- {w:"sok",   kleur:"zwart", alt:["sock","zok","sog","zog"],  img:""},
- {w:"trui",  kleur:"rood",  alt:["truij","trui's","truy"],   img:""},
- {w:"broek", kleur:"",      alt:["broeke","broeck"],         img:""},
- {w:"jurk",  kleur:"",      alt:["jurrk","yurk"],            img:""},
- {w:"rok",   kleur:"",      alt:["rock","rog","rook","roc"], img:""},
- {w:"riem",  kleur:"",      alt:["rieme","riehm"],           img:""},
- {w:"jas",   kleur:"",      alt:["jazz","jaz","jass"],       img:""}
+ {w:"sok",   kleuren:["zwart","geel"],           alt:["sock","zok","sog","zog"],  img:""},
+ {w:"trui",  kleuren:["rood","groen"],           alt:["truij","trui's","truy"],   img:""},
+ {w:"broek", kleuren:["blauw","groen","paars"],  alt:["broeke","broeck"],         img:""},
+ {w:"jurk",  kleuren:["blauw","groen","zwart"],  alt:["jurrk","yurk"],            img:""},
+ {w:"rok",   kleuren:["blauw","roze"],           alt:["rock","rog","rook","roc"], img:""},
+ {w:"riem",  kleuren:["bruin","wit","zwart"],    alt:["rieme","riehm"],           img:""},
+ {w:"jas",   kleuren:["grijs","zwart"],          alt:["jazz","jaz","jass"],       img:""}
 ];
 const ROUNDS=7;          // aantal rondes
 const SILENCE_MS=12000;  // na zoveel ms stilte herhaalt de verkoper de vraag
@@ -182,24 +184,28 @@ async function askAgain(reset=true){
 }
 
 /* ---------- afbeeldingen ---------- */
-const found={}; // woord -> werkende afbeelding-URL of null
+const found={}; // bestandsnaam zonder extensie (bv. "trui-rood") -> werkende URL of null
 function tryLoad(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(src);im.onerror=()=>r(null);im.src=src})}
-async function findImg(name,url,kleur){
- if(name in found)return found[name];
- const k=(kleur||"").trim().toLowerCase();
- const bases=(k?[name+"-"+k]:[]).concat(name);
- const list=[url,...bases.flatMap(b=>EXTS.map(e=>IMG_DIR+b+"."+e))].filter(Boolean);
- for(const s of list){if(await tryLoad(s)){found[name]=s;return s}}
- return found[name]=null;
+async function findImg(base,url){
+ if(base in found)return found[base];
+ const list=[url,...EXTS.map(e=>IMG_DIR+base+"."+e)].filter(Boolean);
+ for(const s of list){if(await tryLoad(s)){found[base]=s;return s}}
+ return found[base]=null;
 }
+const keyOf=(it,k)=>k?it.w+"-"+k.trim().toLowerCase():it.w;
 async function loadImages(){
- await Promise.all([...ITEMS.map(it=>findImg(it.w,it.img,it.kleur)),findImg("verkoper")]);
+ const jobs=[findImg("verkoper")];
+ for(const it of ITEMS){
+  const ks=it.kleuren&&it.kleuren.length?it.kleuren:[""];
+  ks.forEach((k,i)=>jobs.push(findImg(keyOf(it,k),i===0?it.img:"")));
+ }
+ await Promise.all(jobs);
  if(found.verkoper){const p=$("person");p.innerHTML="";const im=new Image();im.alt="verkoper";im.src=found.verkoper;p.appendChild(im)}
 }
 
 /* ---------- spel ---------- */
 function drawItem(){
- const it=cur,box=$("item"),src=found[it.w];
+ const it=cur,box=$("item"),src=found[keyOf(it,it.kleur)];
  if(src){box.innerHTML="";const im=new Image();im.alt=it.w;im.src=src;box.appendChild(im)}
  else box.innerHTML=DRAW[it.w]||"❓";
  box.style.transform="scale(1)";
@@ -213,6 +219,11 @@ async function newRound(){
   $("hint").textContent="Nog een keer?";$("again").textContent="🔁 Opnieuw";return;
  }
  cur=order[round];size=sizes[round];repeats=0;
+ { // kies een kleur waarvan de foto echt bestaat
+  const base=ITEMS.find(i=>i.w===cur.w);
+  const ok=(base.kleuren||[]).filter(k=>found[keyOf(base,k)]);
+  cur={...base,kleur:ok.length?ok[Math.floor(Math.random()*ok.length)]:""};
+ }
  phase="item";flash();$("heard").textContent="";$("txt").value="";
  drawItem();$("hint").textContent="Ik zoek een …";
  await say(round===0?"Dag! Welkom in de winkel. Wat zoekt u?":"Wat zoekt u?");
