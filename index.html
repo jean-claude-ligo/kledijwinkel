@@ -112,7 +112,8 @@ const ITEMS=[
 const KLEUR_E={zwart:"zwarte",geel:"gele",rood:"rode",groen:"groene",blauw:"blauwe",paars:"paarse",
  roze:"roze",bruin:"bruine",wit:"witte",grijs:"grijze",oranje:"oranje",beige:"beige",goud:"gouden",zilver:"zilveren"};
 const ROUNDS=7;          // aantal rondes per oefening
-const SILENCE_MS=12000;  // na zoveel ms stilte herhaalt de verkoper de vraag
+const PAUZE_MS=3000;     // zo lang (ms) wacht het spel na een pauze op de rest van de zin
+const SILENCE_MS=15000;  // na zoveel ms stilte herhaalt de verkoper de vraag
 const MAX_REPEATS=2;     // daarna stopt de microfoon en moet de cursist op 🎤 drukken
 const IMG_DIR="img/";
 const EXTS=["jpg","jpeg","png","webp","avif"];
@@ -141,6 +142,7 @@ const EXS={
 };
 let ex=1,gen=0,loaded=false,order=[],sizes=[],round=0,cur=null,size=null,price=0,phase="idle",rec=null,voice=null;
 let restartT=null,silenceT=null,repeats=0,wantListen=false;
+let parts=[],holdT=null; // stukjes van een zin die in delen werd uitgesproken
 
 /* ---------- hulpjes ---------- */
 function lev(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
@@ -176,7 +178,7 @@ if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=pickVoice;pickVo
 
 function say(text,show=true){
  return new Promise(res=>{
-  stopListen();clearTimeout(silenceT);
+  stopListen();clearTimeout(silenceT);resetParts();
   if(show)$("bubble").textContent=text;
   if(!("speechSynthesis" in window)){setTimeout(res,800);return}
   speechSynthesis.cancel();
@@ -203,9 +205,15 @@ function listen(){
  rec=new SR();rec.lang="nl-BE";rec.maxAlternatives=5;rec.interimResults=false;rec.continuous=false;
  rec.onstart=()=>$("mic").classList.add("on");
  rec.onresult=e=>{
-  const alts=[...e.results[0]].map(a=>a.transcript);
-  $("heard").textContent="🗣 "+alts[0];
-  stopListen();handle(alts);
+  if(!asking())return;
+  parts.push([...e.results[0]].map(a=>a.transcript));
+  const all=joined();
+  $("heard").textContent="🗣 "+all[0];
+  clearTimeout(holdT);armSilence();
+  if(check(phase,all).good){finishAnswer(all);return}
+  // nog niet juist: misschien komt de rest van de zin nog -> blijf luisteren
+  $("heard").textContent="🗣 "+all[0]+" …";
+  holdT=setTimeout(()=>finishAnswer(joined()),PAUZE_MS);
  };
  rec.onerror=e=>{
   if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error)){
@@ -217,8 +225,19 @@ function listen(){
   }
  };
  rec.onend=()=>{$("mic").classList.remove("on");rec=null;
-  if(wantListen&&asking())restartT=setTimeout(listen,400)};
+  if(wantListen&&asking())restartT=setTimeout(listen,parts.length?50:400)};
  try{rec.start()}catch(e){}
+}
+// alle stukjes samen: vorige stukjes (beste versie) + elke variant van het laatste stukje
+function joined(){
+ const pre=parts.slice(0,-1).map(a=>a[0]).join(" ");
+ return parts[parts.length-1].map(a=>(pre+" "+a).trim());
+}
+function resetParts(){clearTimeout(holdT);parts=[]}
+function finishAnswer(all){
+ resetParts();stopListen();
+ $("heard").textContent="🗣 "+all[0];
+ handle(all);
 }
 function startAnswer(){if(!asking())return;listen();armSilence()}
 function armSilence(){clearTimeout(silenceT);if(SR)silenceT=setTimeout(onSilence,SILENCE_MS)}
@@ -305,12 +324,14 @@ function sSize(t){ // "te groot" / "te klein"
  if(!hasS||hasO)return "none";
  return t.some((x,i)=>x==="te"&&close(t[i+1]||"",size))?"good":"near";
 }
-function sPay(t){ // "ik betaal 25 euro"
+function sPay(t){ // "ik betaal 25 euro" (soepel: juiste prijs + "betaal" of "euro")
+ const s=t.join("");
  const nums=t.filter(x=>x!=="een"&&x!=="en").map(num).filter(n=>n!==null);
- if(!nums.length)return t.some(x=>close(x,"betaal"))?"near":"none";
+ const betaal=t.some(x=>close(x,"betaal"))||/beta+l|betal|bedaal/.test(s);
+ const euro=t.some(x=>["euro","euros","eur"].includes(x))||s.includes("euro");
+ if(!nums.length)return betaal||euro?"near":"none";
  if(!nums.includes(price))return "wrong";
- const ok=t.includes("ik")&&t.some(x=>close(x,"betaal"))&&t.some(x=>["euro","euros","eur"].includes(x));
- return ok?"good":"near";
+ return betaal||euro?"good":"near";
 }
 const STATE={word:sWord,item:sItem,size:sSize,pay:sPay};
 function model(p){
@@ -411,7 +432,7 @@ async function handle(alts){
  }
 }
 function home(){
- gen++;phase="idle";stopListen();clearTimeout(silenceT);
+ gen++;phase="idle";stopListen();clearTimeout(silenceT);resetParts();
  if("speechSynthesis" in window)speechSynthesis.cancel();
  $("game").style.display="none";$("menu").style.display="grid";$("sub").textContent="";
 }
@@ -430,7 +451,7 @@ $("mic").onclick=()=>{if(asking()){repeats=0;startAnswer()}};
 $("kb").onclick=()=>{const t=$("typed");if(t.style.display==="flex")t.style.display="none";else showTyped()};
 $("home").onclick=home;
 function sendTyped(){const v=$("txt").value.trim();
- if(v&&asking()){stopListen();$("heard").textContent="⌨ "+v;$("txt").value="";handle([v])}}
+ if(v&&asking()){stopListen();resetParts();$("heard").textContent="⌨ "+v;$("txt").value="";handle([v])}}
 $("send").onclick=sendTyped;
 $("txt").onkeydown=e=>{if(e.key==="Enter")sendTyped()};
 }
