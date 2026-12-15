@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webshop – kleding</title>
+<style>
+/* Ligo-huisstijl */
+:root{--bg:#e3f5f5;--ink:#1d2b3a;--blue:#056181;--turq:#09b9bb;--yellow:#e9b950;--mint:#82ccb1;--salmon:#f6d2c0;--orange:#e06025;--grey:#575656;--line:#cfe7e7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Trebuchet MS",Verdana,sans-serif}
+button,input{font:inherit}
+a{color:var(--blue)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#fff;border-bottom:5px solid var(--turq);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:68px}
+#brand{color:var(--turq);font-weight:700;font-size:1.5rem;text-decoration:none}
+#brand img{height:40px;width:auto;display:block}
+.shopname{font-size:1.35rem;font-weight:700;color:var(--blue);flex:1}
+#cartBtn{display:flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:0;border-radius:14px;padding:10px 16px;font-size:1.25rem;font-weight:700;cursor:pointer;text-decoration:none}
+#cartCount{background:#fff;color:var(--blue);border-radius:999px;min-width:30px;padding:0 8px;text-align:center}
+</style>
+<header><div class="wrap">
+  <a id="brand" href="#">Ligo</a>
+  <span class="shopname">Kledingwinkel</span>
+  <a id="cartBtn" href="#mandje" aria-label="mandje">🛒 <span id="cartCount">0</span></a>
+</div></header>
+
+<style>
+main{padding:18px 0 40px}
+.view{display:none}
+.view.on{display:block}
+/* winkel */
+#search{display:flex;gap:8px;margin-bottom:14px}
+#q{flex:1;font-size:1.15rem;padding:12px 14px;border:2px solid var(--blue);border-radius:14px;background:#fff}
+#cats{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.cat{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:96px;padding:8px 6px;border:3px solid #fff;border-radius:16px;background:#fff;cursor:pointer;font-weight:700;color:var(--ink);scroll-snap-align:start}
+.cat img{width:60px;height:60px;object-fit:contain}
+.cat .all{width:60px;height:60px;display:grid;place-items:center;font-size:2rem}
+.cat.on{border-color:var(--blue);background:#eef8f8}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.prod{background:#fff;border-radius:18px;padding:10px;text-align:left;border:3px solid transparent;cursor:pointer;display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none}
+.prod:hover,.prod:focus-visible{border-color:var(--turq);outline:none}
+.prod .pic{aspect-ratio:1;display:grid;place-items:center;background:#fafafa;border-radius:12px}
+.prod img{max-width:90%;max-height:90%;object-fit:contain}
+.prod b{font-size:1.1rem}
+.price{color:var(--blue);font-weight:700;font-size:1.2rem}
+#none{display:none;font-size:1.2rem;padding:20px;text-align:center}
+#loading{font-size:1.2rem;padding:30px;text-align:center}
+</style>
+<main class="wrap">
+<section id="vShop" class="view on">
+  <div id="search"><input id="q" type="search" placeholder="🔍 Zoeken" autocomplete="off" aria-label="zoeken"></div>
+  <div id="cats"></div>
+  <div id="loading">…</div>
+  <div id="grid"></div>
+  <p id="none">Niets gevonden.</p>
+</section>
+
+<style>
+.back{display:inline-block;font-size:1.15rem;font-weight:700;margin-bottom:12px;text-decoration:none;background:#fff;padding:8px 14px;border-radius:12px}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;background:#fff;border-radius:22px;padding:20px}
+@media(max-width:700px){.detail{grid-template-columns:minmax(0,1fr)}}
+.detail .pic{background:#fafafa;border-radius:16px;display:grid;place-items:center;min-height:280px}
+.detail .pic img{max-width:92%;max-height:380px;object-fit:contain}
+.detail h2{margin:0 0 4px;font-size:2rem;color:var(--ink)}
+.detail .price{font-size:1.8rem}
+.lbl{font-size:1.25rem;font-weight:700;margin:18px 0 8px}
+#sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px}
+.size{padding:14px 6px;font-size:1.35rem;font-weight:700;border:3px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;color:var(--ink)}
+.size.on{border-color:var(--blue);background:var(--blue);color:#fff}
+#add{margin-top:20px;width:100%;padding:16px;font-size:1.4rem;font-weight:700;border:0;border-radius:16px;background:var(--orange);color:#fff;cursor:pointer}
+#msg{min-height:1.6rem;margin-top:10px;font-size:1.15rem;font-weight:700;color:var(--orange)}
+</style>
+<section id="vProd" class="view">
+  <a class="back" href="#" id="backShop">← Terug</a>
+  <div class="detail">
+    <div class="pic" id="dPic"></div>
+    <div>
+      <h2 id="dName"></h2>
+      <div class="price" id="dPrice"></div>
+      <div class="lbl">Kies je maat:</div>
+      <div id="sizes"></div>
+      <button id="add">🛒 In mijn mandje</button>
+      <div id="msg"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#lines{display:grid;gap:10px}
+.line{display:grid;grid-template-columns:90px minmax(0,1fr) auto auto;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:10px}
+.line img{width:90px;height:90px;object-fit:contain;background:#fafafa;border-radius:10px}
+.line b{font-size:1.2rem;display:block}
+.line .m{font-size:1.15rem}
+.del{border:0;background:var(--salmon);border-radius:12px;width:48px;height:48px;font-size:1.4rem;cursor:pointer}
+@media(max-width:520px){.line{grid-template-columns:70px minmax(0,1fr) auto}.line img{width:70px;height:70px}.line .price{grid-column:2}.del{grid-row:1/3;grid-column:3}}
+.total{display:flex;justify-content:space-between;font-size:1.6rem;font-weight:700;margin:18px 4px}
+.big{display:block;width:100%;padding:16px;font-size:1.4rem;font-weight:700;border:0;border-radius:16px;background:var(--blue);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.big.alt{background:#fff;color:var(--blue);border:3px solid var(--blue);margin-top:10px}
+h2.t{font-size:1.8rem;margin:0 0 14px;color:var(--blue)}
+.empty{background:#fff;border-radius:16px;padding:24px;font-size:1.3rem;text-align:center;margin-bottom:12px}
+.done{background:#fff;border-radius:20px;padding:20px;border:4px solid var(--mint)}
+.done h2{margin:0 0 6px;font-size:2rem;color:var(--blue)}
+.done p{font-size:1.25rem;margin:0 0 16px}
+</style>
+<section id="vCart" class="view">
+  <a class="back" href="#">← Verder winkelen</a>
+  <h2 class="t">🛒 Mijn mandje</h2>
+  <div id="lines"></div>
+  <div id="cartFoot"></div>
+</section>
+
+<section id="vDone" class="view">
+  <div class="done">
+    <h2>✓ Bedankt!</h2>
+    <p>Je bestelling is klaar. Toon dit aan je leraar.</p>
+    <div id="doneLines"></div>
+    <div class="total" id="doneTotal"></div>
+  </div>
+  <button class="big alt" id="restart">🔁 Nieuwe bestelling</button>
+</section>
+</main>
+
+<style>
+#toast{position:fixed;inset:0;display:none;justify-content:center;align-items:center;padding:16px;z-index:9;background:rgba(29,43,58,.35)}
+#toast .box{background:#fff;border-radius:22px;padding:20px;max-width:420px;width:100%;text-align:center;border:4px solid var(--mint)}
+#toast img{max-height:140px;max-width:70%;object-fit:contain}
+#toast h3{margin:8px 0 4px;font-size:1.6rem;color:var(--blue)}
+#toast p{margin:0 0 14px;font-size:1.25rem}
+footer{text-align:center;padding:0 0 30px}
+footer a{font-size:1.05rem}
+</style>
+<div id="toast" role="dialog" aria-modal="true"><div class="box">
+  <div id="tPic"></div>
+  <h3>✓ In je mandje</h3>
+  <p id="tTxt"></p>
+  <a class="big" href="#" id="tGo">Verder winkelen</a>
+  <a class="big alt" href="#mandje" id="tCart">🛒 Naar mijn mandje</a>
+</div></div>
+<footer><a href="index.html">← Alle oefeningen</a></footer>
+
+<script src="kleding.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY="ligo-webshop-mandje";
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const adjOf=k=>KLEUR_E[k]||k+"e";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const euro=n=>"€ "+n;
+
+let products=[],cat="",query="",cur=null,size="";
+let cart=[];
+try{cart=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){cart=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cart))}catch(e){}};
+
+/* ---------- foto's zoeken ---------- */
+function tryLoad(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(src);im.onerror=()=>r(null);im.src=src})}
+async function findImg(base){for(const e of EXTS){const s=await tryLoad(IMG_DIR+base+"."+e);if(s)return s}return null}
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+
+async function load(){
+ const jobs=[];
+ for(const it of ITEMS)for(const k of it.kleuren||[])
+  jobs.push(findImg(it.w+"-"+k).then(src=>src&&{
+   id:it.w+"-"+k,w:it.w,item:it,kleur:k,src,
+   naam:cap(adjOf(k))+" "+(it.w==="sok"?it.mv:it.w),
+   prijs:it.prijzen[hash(it.w+"-"+k)%it.prijzen.length],
+   maten:it.maten||MATEN_KLEDING
+  }));
+ products=(await Promise.all(jobs)).filter(Boolean);
+ // vaste maar gemengde volgorde, zoals in een echte webshop
+ products.sort((a,b)=>hash(a.id+"x")-hash(b.id+"x"));
+ $("loading").style.display="none";
+ drawCats();route();
+}
+const byId=id=>products.find(p=>p.id===id);
+
+/* ---------- winkel ---------- */
+function drawCats(){
+ const c=$("cats");c.innerHTML="";
+ const add=(key,label,pic)=>{
+  const b=document.createElement("button");b.className="cat"+(cat===key?" on":"");
+  b.innerHTML=(pic?`<img src="${esc(pic)}" alt="">`:`<span class="all">👕</span>`)+`<span>${esc(label)}</span>`;
+  b.onclick=()=>{cat=key;query="";$("q").value="";drawCats();drawGrid()};c.appendChild(b);
+ };
+ add("","Alles");
+ for(const it of ITEMS){const p=products.find(x=>x.w===it.w);if(p)add(it.w,cap(it.mv),p.src)}
+}
+function matches(p){
+ if(cat&&p.w!==cat)return false;
+ if(!query)return true;
+ const hay=[p.naam,p.w,p.item.mv,p.kleur,adjOf(p.kleur)].join(" ").toLowerCase();
+ return query.toLowerCase().split(/\s+/).every(q=>hay.includes(q));
+}
+function drawGrid(){
+ const list=products.filter(matches);
+ $("grid").innerHTML=list.map(p=>`<a class="prod" href="#p-${esc(p.id)}">
+   <span class="pic"><img src="${esc(p.src)}" alt=""></span><b>${esc(p.naam)}</b><span class="price">${euro(p.prijs)}</span></a>`).join("");
+ $("none").style.display=list.length?"none":"block";
+}
+$("q").addEventListener("input",e=>{query=e.target.value.trim();if(query){cat="";drawCats()}drawGrid()});
+
+/* ---------- product ---------- */
+function drawProduct(p){
+ cur=p;size="";$("msg").textContent="";
+ $("dPic").innerHTML=`<img src="${esc(p.src)}" alt="">`;
+ $("dName").textContent=p.naam;$("dPrice").textContent=euro(p.prijs);
+ const s=$("sizes");s.innerHTML="";
+ for(const m of p.maten){
+  const b=document.createElement("button");b.className="size";b.textContent=m;
+  b.onclick=()=>{size=m;$("msg").textContent="";s.querySelectorAll(".size").forEach(x=>x.classList.toggle("on",x===b))};
+  s.appendChild(b);
+ }
+}
+$("add").onclick=()=>{
+ if(!size){$("msg").textContent="Kies eerst een maat.";return}
+ cart.push({id:cur.id,maat:size});save();drawCount();
+ $("tPic").innerHTML=`<img src="${esc(cur.src)}" alt="">`;
+ $("tTxt").textContent=cur.naam+" – maat "+size;
+ $("toast").style.display="flex";
+};
+$("tGo").onclick=$("tCart").onclick=()=>{$("toast").style.display="none"};
+$("toast").onclick=e=>{if(e.target.id==="toast")$("toast").style.display="none"};
+
+/* ---------- mandje ---------- */
+function drawCount(){$("cartCount").textContent=cart.length}
+function lineHTML(l,i,del){
+ const p=byId(l.id);if(!p)return "";
+ return `<div class="line"><img src="${esc(p.src)}" alt=""><div><b>${esc(p.naam)}</b><span class="m">Maat <b style="display:inline">${esc(l.maat)}</b></span></div>
+  <span class="price">${euro(p.prijs)}</span>${del?`<button class="del" data-i="${i}" aria-label="verwijderen">🗑</button>`:""}</div>`;
+}
+const sum=()=>cart.reduce((t,l)=>t+((byId(l.id)||{}).prijs||0),0);
+function drawCart(){
+ cart=cart.filter(l=>byId(l.id));
+ if(!cart.length){
+  $("lines").innerHTML=`<div class="empty">Je mandje is leeg.</div>`;
+  $("cartFoot").innerHTML=`<a class="big" href="#">Naar de winkel</a>`;return;
+ }
+ $("lines").innerHTML=cart.map((l,i)=>lineHTML(l,i,true)).join("");
+ $("lines").querySelectorAll(".del").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.i,1);save();drawCount();drawCart()});
+ $("cartFoot").innerHTML=`<div class="total"><span>Totaal</span><span>${euro(sum())}</span></div><button class="big" id="order">✓ Bestellen</button>`;
+ $("order").onclick=()=>{location.hash="#besteld"};
+}
+function drawDone(){
+ $("doneLines").innerHTML=`<div style="display:grid;gap:10px">${cart.map((l,i)=>lineHTML(l,i,false)).join("")}</div>`;
+ $("doneTotal").innerHTML=`<span>Totaal</span><span>${euro(sum())}</span>`;
+}
+$("restart").onclick=()=>{cart=[];save();drawCount();cat="";location.hash="#"};
+
+/* ---------- pagina's (via #) ---------- */
+function show(v){for(const x of ["vShop","vProd","vCart","vDone"])$(x).classList.toggle("on",x===v);window.scrollTo(0,0)}
+function route(){
+ $("toast").style.display="none";
+ const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith("p-")&&byId(h.slice(2))){const p=byId(h.slice(2));drawProduct(p);show("vProd");return}
+ if(h==="mandje"){drawCart();show("vCart");return}
+ if(h==="besteld"&&cart.length){drawDone();show("vDone");return}
+ if(h.startsWith("c-")){cat=h.slice(2)}
+ else if(h===""){/* winkel: houd gekozen categorie */}
+ drawCats();drawGrid();show("vShop");
+}
+window.addEventListener("hashchange",()=>{if(products.length)route()});
+drawCount();
+
+/* logo */
+(async()=>{for(const e of ["svg","png","webp","jpg"]){const s=await tryLoad(IMG_DIR+"ligo-logo."+e);
+ if(s){$("brand").innerHTML=`<img src="${esc(s)}" alt="Ligo">`;return}}})();
+$("brand").onclick=e=>{e.preventDefault();cat="";query="";$("q").value="";location.hash="";route()};
+
+load();
+}
+</script>
+</body>
+</html>
