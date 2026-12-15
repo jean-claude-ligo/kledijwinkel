@@ -5,41 +5,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>In de winkel</title>
 <style>
-:root{--bg:#fff8e7;--ink:#1d2b3a;--blue:#1f5fa8;--green:#2e9e5b;--red:#d64545;--sand:#f1e2b8}
+/* Ligo-huisstijl */
+:root{--bg:#e3f5f5;--ink:#1d2b3a;--blue:#056181;--turq:#09b9bb;--yellow:#e9b950;--mint:#82ccb1;--salmon:#f6d2c0;--orange:#e06025;--grey:#575656;--sand:#fbeccb}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px;gap:14px}
-h1{margin:0;font-size:1.4rem}
-#start{font-size:2rem;padding:28px 48px;border:0;border-radius:20px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;margin-top:12vh}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;display:flex;flex-direction:column;align-items:center;padding:0 16px 16px;gap:14px}
+header{width:calc(100% + 32px);background:#fff;border-bottom:5px solid var(--turq);padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:10px}
+header b{color:var(--turq);font-size:1.5rem;letter-spacing:.5px}
+h1{margin:0;font-size:1.4rem;color:var(--blue)}
+#start{font-size:2rem;padding:28px 48px;border:0;border-radius:20px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;margin-top:12vh}
 #game{display:none;width:100%;max-width:640px;flex-direction:column;align-items:center;gap:14px}
 #bubble{width:100%;background:#fff;border:4px solid var(--blue);border-radius:24px;padding:16px 20px;font-size:1.9rem;text-align:center;min-height:90px}
-#stage{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:260px;width:100%;background:var(--sand);border-radius:24px;overflow:hidden;padding-bottom:10px}
+#stage{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:270px;width:100%;background:var(--sand);border-radius:24px;overflow:hidden;padding-bottom:10px}
 #person{font-size:6rem;line-height:1}
 #item{font-size:7rem;line-height:1;transition:transform .5s;transform-origin:bottom center;max-height:100%}
-#item img{height:150px;width:auto;border-radius:12px}
+#item img,#item svg{height:140px;width:auto;border-radius:12px;display:block}
 #hint{font-size:2.4rem;font-weight:700;color:var(--blue);text-align:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
 #mic{font-size:3rem;width:110px;height:110px;border-radius:50%;border:0;background:#ccc;cursor:pointer}
-#mic.on{background:var(--red);animation:p 1s infinite}
-@keyframes p{50%{box-shadow:0 0 0 16px rgba(214,69,69,.25)}}
-#heard{font-size:1.3rem;min-height:1.6rem;color:#556}
-.row{display:flex;gap:10px;align-items:center}
-#again{font-size:1.3rem;padding:10px 18px;border-radius:14px;border:2px solid var(--blue);background:#fff;cursor:pointer}
+#mic.on{background:var(--orange);animation:p 1s infinite}
+#mic.wait{background:var(--turq);animation:p 1.4s infinite}
+@keyframes p{50%{box-shadow:0 0 0 16px rgba(9,185,187,.3)}}
+#again,#kb{font-size:1.3rem;padding:10px 18px;border-radius:14px;border:2px solid var(--blue);background:#fff;cursor:pointer}
+#heard{font-size:1.3rem;min-height:1.6rem;color:var(--grey);text-align:center}
 #typed{display:none;gap:8px;width:100%}
-#typed input{flex:1;font-size:1.5rem;padding:10px;border-radius:12px;border:2px solid var(--blue)}
+#typed input{flex:1;min-width:0;font-size:1.5rem;padding:10px;border-radius:12px;border:2px solid var(--blue)}
 #typed button{font-size:1.5rem;padding:10px 18px;border-radius:12px;border:0;background:var(--blue);color:#fff}
 #dots{font-size:1.6rem}
-.ok{background:#e3f6ea!important;border-color:var(--green)!important}
-.bad{background:#fdeaea!important;border-color:var(--red)!important}
+.ok{background:#e4f4ee!important;border-color:var(--mint)!important}
+.bad{background:var(--salmon)!important;border-color:var(--orange)!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>In de winkel</h1>
+<header><b>Ligo</b><h1>In de winkel</h1></header>
 <button id="start">▶ Start</button>
 
 <div id="game">
   <div id="bubble">…</div>
   <div id="stage"><div id="person">🧍</div><div id="item"></div></div>
   <div id="hint"></div>
-  <div class="row"><button id="mic" aria-label="microfoon">🎤</button><button id="again">🔊 Nog eens</button></div>
+  <div class="row">
+    <button id="mic" aria-label="microfoon">🎤</button>
+    <button id="again">🔊 Nog eens</button>
+    <button id="kb" aria-label="typen">⌨</button>
+  </div>
   <div id="heard"></div>
   <div id="typed"><input id="txt" autocomplete="off" placeholder="Typ hier"><button id="send">OK</button></div>
   <div id="dots"></div>
@@ -47,142 +56,229 @@ h1{margin:0;font-size:1.4rem}
 
 <script>
 /* ===== AANPASSEN =====
-   img: voeg een foto-URL toe (bv. uit Google Drive of je eigen site) om de emoji te vervangen. */
+   w   : het woord. Gebruik de-woorden (de verkoper zegt "Past de ...?").
+   alt : woorden die de spraakherkenning soms hoort in plaats van het juiste woord.
+   img : optioneel een foto-URL (directe link naar een .jpg/.png). Leeg = tekening.
+   Voor een foto uit Google Drive: https://drive.google.com/thumbnail?id=BESTANDS-ID&sz=w600
+   (bestand gedeeld als "iedereen met de link"). */
 const ITEMS=[
- {w:"sok",e:"🧦",img:""},
- {w:"trui",e:"🧶",img:""},
- {w:"broek",e:"👖",img:""},
- {w:"jurk",e:"👗",img:""},
- {w:"rok",e:"🩳",img:""},
- {w:"riem",e:"➰",img:""},
- {w:"jas",e:"🧥",img:""}
+ {w:"sok",  alt:["sock","zok","sog","zog"],  img:""},
+ {w:"trui", alt:["truij","trui's","truy"],   img:""},
+ {w:"broek",alt:["broeke","broeck"],         img:""},
+ {w:"jurk", alt:["jurrk","yurk"],            img:""},
+ {w:"rok",  alt:["rock","rog","rook","roc"], img:""},
+ {w:"riem", alt:["rieme","riehm"],           img:""},
+ {w:"jas",  alt:["jazz","jaz","jass"],       img:""}
 ];
-const ROUNDS=7;
+const ROUNDS=7;          // aantal rondes
+const SILENCE_MS=12000;  // na zoveel ms stilte herhaalt de verkoper de vraag
+const MAX_REPEATS=2;     // daarna stopt de microfoon en moet de cursist op 🎤 drukken
 /* ===================== */
 
+const DRAW={
+ sok:`<svg viewBox="0 0 100 100"><path d="M36 8h26v52l20 8c12 5 9 24-6 24H44c-12 0-14-9-11-18z" fill="#d64545"/><rect x="36" y="8" width="26" height="10" fill="#9e2f2f"/></svg>`,
+ trui:`<svg viewBox="0 0 100 100"><path d="M34 12 8 28l9 32 13-5v37h40V55l13 5 9-32-26-16c-3 8-9 12-16 12s-13-4-16-12z" fill="#2e9e5b"/><path d="M30 86h40" stroke="#1d6b3d" stroke-width="6"/></svg>`,
+ broek:`<svg viewBox="0 0 100 100"><path d="M27 12h46l7 80H58l-8-52-8 52H20z" fill="#1f5fa8"/><rect x="27" y="10" width="46" height="8" fill="#163f70"/></svg>`,
+ jurk:`<svg viewBox="0 0 100 100"><path d="M38 6h6l6 8 6-8h6l-3 20 9 10-6 6 20 50H18l20-50-6-6 9-10z" fill="#c2489a"/><path d="M36 40h28" stroke="#8a2f6c" stroke-width="5"/></svg>`,
+ rok:`<svg viewBox="0 0 100 100"><path d="M33 24h34l17 64H16z" fill="#e8a317"/><rect x="31" y="14" width="38" height="11" rx="2" fill="#a8740d"/><path d="M42 30 36 86M58 30l6 56M50 30v56" stroke="#c98b10" stroke-width="2"/></svg>`,
+ riem:`<svg viewBox="0 0 100 100"><rect x="4" y="40" width="92" height="18" rx="4" fill="#8a5a2b"/><rect x="62" y="34" width="18" height="30" rx="3" fill="none" stroke="#e0b94a" stroke-width="5"/><circle cx="20" cy="49" r="2.5" fill="#3b2410"/><circle cx="32" cy="49" r="2.5" fill="#3b2410"/></svg>`,
+ jas:`<svg viewBox="0 0 100 100"><path d="M33 8 8 26l8 60 12-3v11h44V83l12 3 8-60L67 8 50 30z" fill="#5b6770"/><path d="M28 32v52M72 32v52" stroke="#2d353b" stroke-width="2"/><path d="M33 8l17 22-8 6-14-20zM67 8 50 30l8 6 14-20z" fill="#7d8a93"/><path d="M50 30v64" stroke="#2d353b" stroke-width="3"/><circle cx="56" cy="46" r="3" fill="#2d353b"/><circle cx="56" cy="62" r="3" fill="#2d353b"/><circle cx="56" cy="78" r="3" fill="#2d353b"/></svg>`
+};
+
+{
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let order=[],round=0,cur=null,size=null,phase="idle",rec=null,voice=null,timer=null,lastSay="";
+const ARTS=["een","n","1","één","eén","en"];
+let order=[],sizes=[],round=0,cur=null,size=null,phase="idle",rec=null,voice=null;
+let restartT=null,silenceT=null,repeats=0,wantListen=false;
 
+/* ---------- hulpjes ---------- */
 function lev(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]}
-const norm=s=>s.toLowerCase().replace(/[.,!?;:'"]/g," ").replace(/\s+/g," ").trim();
+const norm=s=>s.toLowerCase().replace(/[.,!?;:'"’]/g," ").replace(/\s+/g," ").trim();
 const close=(a,b)=>a===b||(b.length>3&&lev(a,b)<=1);
+const isItem=(x,it)=>x===it.w||it.alt.includes(x)||(it.w.length>3&&lev(x,it.w)<=1);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const asking=()=>phase==="item"||phase==="size";
 
+/* ---------- spreken ---------- */
 function pickVoice(){const v=speechSynthesis.getVoices();
  voice=v.find(x=>/nl[-_]BE/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}
 if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}
 
 function say(text,show=true){
  return new Promise(res=>{
-  stopListen(); lastSay=text;
+  stopListen();clearTimeout(silenceT);
   if(show)$("bubble").textContent=text;
   if(!("speechSynthesis" in window)){setTimeout(res,800);return}
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""));
+  let done=false;const fin=()=>{if(!done){done=true;setTimeout(res,250)}};
+  const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,""));
   u.lang="nl-BE";if(voice)u.voice=voice;u.rate=0.85;
-  u.onend=()=>res();u.onerror=()=>res();
+  u.onend=fin;u.onerror=fin;
+  // sommige browsers vergeten "onend": na een redelijke tijd toch verder
+  setTimeout(fin,2500+text.length*110);
   speechSynthesis.speak(u);
  });
 }
 function flash(c){const b=$("bubble");b.classList.remove("ok","bad");if(c)b.classList.add(c)}
+function showTyped(){$("typed").style.display="flex";$("txt").focus()}
 
-function stopListen(){clearTimeout(timer);if(rec){rec.onend=null;rec.onresult=null;rec.onerror=null;try{rec.abort()}catch(e){}rec=null}$("mic").classList.remove("on")}
+/* ---------- luisteren ---------- */
+function stopListen(){
+ wantListen=false;clearTimeout(restartT);
+ if(rec){rec.onend=null;rec.onresult=null;rec.onerror=null;try{rec.abort()}catch(e){}rec=null}
+ $("mic").classList.remove("on");
+}
 function listen(){
- if(!SR){$("typed").style.display="flex";return}
- stopListen();
- rec=new SR();rec.lang="nl-BE";rec.maxAlternatives=4;rec.interimResults=false;
+ if(!SR){showTyped();return}
+ stopListen();wantListen=true;$("mic").classList.remove("wait");
+ rec=new SR();rec.lang="nl-BE";rec.maxAlternatives=5;rec.interimResults=false;rec.continuous=false;
  rec.onstart=()=>$("mic").classList.add("on");
- rec.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);$("heard").textContent="🗣 "+alts[0];stopListen();handle(alts)};
- rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){$("bubble").textContent="Zet de microfoon aan.";$("typed").style.display="flex"}};
- rec.onend=()=>{$("mic").classList.remove("on");if(phase==="item"||phase==="size")timer=setTimeout(listen,400)};
+ rec.onresult=e=>{
+  const alts=[...e.results[0]].map(a=>a.transcript);
+  $("heard").textContent="🗣 "+alts[0];
+  stopListen();handle(alts);
+ };
+ rec.onerror=e=>{
+  if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error)){
+   wantListen=false;clearTimeout(silenceT);
+   $("heard").textContent="De microfoon werkt niet. Typ je antwoord.";showTyped();
+  }else if(e.error==="network"){
+   wantListen=false;clearTimeout(silenceT);
+   $("heard").textContent="Geen internet voor de microfoon. Typ je antwoord.";showTyped();
+  }
+ };
+ rec.onend=()=>{$("mic").classList.remove("on");rec=null;
+  if(wantListen&&asking())restartT=setTimeout(listen,400)};
  try{rec.start()}catch(e){}
- // na lange stilte: vraag herhalen
- timer=setTimeout(()=>{if(phase==="item"||phase==="size")prompt()},14000);
+}
+// start luisteren voor een (nieuwe) vraag + stiltebewaking
+function startAnswer(){if(!asking())return;listen();armSilence()}
+function armSilence(){clearTimeout(silenceT);if(SR)silenceT=setTimeout(onSilence,SILENCE_MS)}
+async function onSilence(){
+ if(!asking())return;
+ repeats++;
+ if(repeats<=MAX_REPEATS){await askAgain(false)}
+ else{stopListen();$("mic").classList.add("wait");$("heard").textContent="Druk op 🎤 en praat."}
+}
+async function askAgain(reset=true){
+ if(reset)repeats=0;
+ const p=phase;
+ if(p==="item")await say("Wat zoekt u?");
+ else if(p==="size")await say("Past de "+cur.w+"?");
+ else return;
+ if(phase===p)startAnswer();
 }
 
+/* ---------- spel ---------- */
 function drawItem(){
  const it=cur,box=$("item");
- box.innerHTML=it.img?`<img src="${it.img}" alt="">`:it.e;
+ if(it.img){box.innerHTML="";const im=new Image();im.alt=it.w;im.src=it.img;
+  im.onerror=()=>{box.innerHTML=DRAW[it.w]||"❓"};box.appendChild(im)}
+ else box.innerHTML=DRAW[it.w]||"❓";
  box.style.transform="scale(1)";
 }
 function setDots(){$("dots").textContent="⭐".repeat(round)+"☆".repeat(ROUNDS-round)}
 
 async function newRound(){
- if(round>=ROUNDS){phase="done";$("hint").textContent="";$("item").innerHTML="🎉";
-  await say("Super! Je kan het goed!");$("hint").textContent="Nog een keer?";
-  $("again").textContent="🔁 Opnieuw";return}
- cur=order[round];size=Math.random()<.5?"groot":"klein";
+ if(round>=ROUNDS){
+  phase="done";$("hint").textContent="";$("item").innerHTML="🎉";$("item").style.transform="scale(1)";
+  await say("Super! Je kan het goed!");
+  $("hint").textContent="Nog een keer?";$("again").textContent="🔁 Opnieuw";return;
+ }
+ cur=order[round];size=sizes[round];repeats=0;
  phase="item";flash();$("heard").textContent="";$("txt").value="";
  drawItem();$("hint").textContent="Ik zoek een …";
  await say(round===0?"Dag! Welkom in de winkel. Wat zoekt u?":"Wat zoekt u?");
- if(phase==="item")listen();
+ if(phase==="item")startAnswer();
 }
-async function prompt(){ // herhaal de vraag van de huidige fase
- phase_ = phase;
- if(phase==="item"){await say("Wat zoekt u?");if(phase==="item")listen()}
- else if(phase==="size"){await say("Past de "+cur.w+"?");if(phase==="size")listen()}
-}
-let phase_;
 
 async function handle(alts){
+ if(!asking())return;
+ clearTimeout(silenceT);repeats=0;
  const p=phase;phase="busy";
- const ok=p==="item"?checkItem(alts):checkSize(alts);
- if(ok.good){
+ const r=p==="item"?checkItem(alts):checkSize(alts);
+ if(r.good){
   flash("ok");
   if(p==="item"){
    $("item").style.transform=size==="groot"?"scale(1.7)":"scale(.45)";
    $("hint").textContent="Te groot of te klein?";
    await say("Ja! Een "+cur.w+". Alstublieft. Past de "+cur.w+"?");
-   phase="size";listen();
+   phase="size";startAnswer();
   }else{
    $("hint").textContent="Te "+size+"!";
    await say("Goed zo! Te "+size+".");
    round++;setDots();
-   $("item").style.transform="scale(1)";
    await newRound();
   }
  }else{
   flash("bad");
-  await say(ok.msg);
-  flash();phase=p;listen();
+  await say(r.msg);
+  flash();phase=p;startAnswer();
  }
 }
+
+// Goed als de zin "ik … zoek … een … [woord]" bevat (in die volgorde).
+// Beleefdheidswoorden ervoor of erna (dag, alstublieft, graag …) mogen.
 function checkItem(alts){
- for(const a of alts){const t=norm(a).split(" ");
-  const pat=t.length>=3&&close(t[0],"ik")&&close(t[1],"zoek")&&t[2]==="een"&&t.length>=4&&close(t[3],cur.w)&&t.length===4;
-  if(pat)return{good:true};
-  const pat2=t.length===4&&t[0]==="ik"&&t[1]==="zoek"&&t[2]==="een"&&close(t[3],cur.w);
-  if(pat2)return{good:true}}
- const all=norm(alts[0]).split(" ");
- const hasWord=all.some(x=>close(x,cur.w));
- return{good:false,msg:(hasWord?"Bijna! ":"")+"Zeg: Ik zoek een "+cur.w+"."};
+ let near=false,wrong=false;
+ for(const a of alts){
+  const t=norm(a).split(" ");
+  const iW=t.findIndex(x=>isItem(x,cur));
+  const other=ITEMS.some(it=>it!==cur&&t.some(x=>isItem(x,it)));
+  if(iW>=0&&!other){
+   near=true;
+   const iI=t.indexOf("ik");
+   const iZ=t.findIndex((x,i)=>i>iI&&close(x,"zoek"));
+   const iE=t.findIndex((x,i)=>i>iZ&&ARTS.includes(x));
+   if(iI>=0&&iZ>iI&&iE>iZ&&iW>iE)return{good:true};
+  }else if(other)wrong=true;
+ }
+ const want="Ik zoek een "+cur.w+".";
+ if(near)return{good:false,msg:"Bijna! Zeg: "+want};
+ if(wrong)return{good:false,msg:"Kijk goed. Zeg: "+want};
+ return{good:false,msg:"Zeg: "+want};
 }
+// Goed als "te groot"/"te klein" erin staat ("het is te groot", "nee, te klein" mag ook).
 function checkSize(alts){
- const want="te "+size;
- for(const a of alts){const n=norm(a).replace(/^(het is |ja )/,"");
-  const t=n.split(" ");
-  if(t.length===2&&t[0]==="te"&&close(t[1],size))return{good:true}}
- const n=norm(alts[0]);
  const other=size==="groot"?"klein":"groot";
- if(n.split(" ").some(x=>close(x,other)))return{good:false,msg:"Kijk goed. Zeg: "+want+"."};
- return{good:false,msg:"Zeg: "+want+"."};
+ let near=false,wrong=false;
+ for(const a of alts){
+  const t=norm(a).split(" ");
+  const hasS=t.some(x=>close(x,size)),hasO=t.some(x=>close(x,other));
+  if(hasS&&!hasO){
+   near=true;
+   if(t.some((x,i)=>x==="te"&&close(t[i+1]||"",size)))return{good:true};
+  }else if(hasO&&!hasS)wrong=true;
+ }
+ const want="Te "+size+".";
+ if(near)return{good:false,msg:"Bijna! Zeg: "+want};
+ if(wrong)return{good:false,msg:"Kijk goed. Zeg: "+want};
+ return{good:false,msg:"Zeg: "+want};
 }
 
 function begin(){
- order=[...ITEMS].sort(()=>Math.random()-.5);
- // zorg dat er geen herhaling is bij meer rondes dan woorden
- while(order.length<ROUNDS)order.push(...[...ITEMS].sort(()=>Math.random()-.5));
+ order=shuffle(ITEMS);
+ while(order.length<ROUNDS)order.push(...shuffle(ITEMS));
+ sizes=shuffle(Array.from({length:ROUNDS},(_,i)=>i%2?"groot":"klein"));
  round=0;setDots();$("again").textContent="🔊 Nog eens";newRound();
 }
-$("start").onclick=()=>{$("start").style.display="none";$("game").style.display="flex";
- // eenmalig stil "ontgrendelen" van spraak
+
+$("start").onclick=()=>{
+ $("start").style.display="none";$("game").style.display="flex";
+ if(!SR)showTyped();
  if("speechSynthesis" in window){speechSynthesis.speak(new SpeechSynthesisUtterance(""))}
- begin()};
-$("again").onclick=()=>{if(phase==="done")begin();else prompt()};
-$("mic").onclick=()=>{if(phase==="item"||phase==="size")listen()};
-function sendTyped(){const v=$("txt").value.trim();if(v&&(phase==="item"||phase==="size")){$("heard").textContent="⌨ "+v;handle([v]);$("txt").value=""}}
-$("send").onclick=sendTyped;$("txt").onkeydown=e=>{if(e.key==="Enter")sendTyped()};
+ begin();
+};
+$("again").onclick=()=>{if(phase==="done")begin();else askAgain(true)};
+$("mic").onclick=()=>{if(asking()){repeats=0;startAnswer()}};
+$("kb").onclick=()=>{const t=$("typed");if(t.style.display==="flex")t.style.display="none";else showTyped()};
+function sendTyped(){const v=$("txt").value.trim();
+ if(v&&asking()){stopListen();$("heard").textContent="⌨ "+v;$("txt").value="";handle([v])}}
+$("send").onclick=sendTyped;
+$("txt").onkeydown=e=>{if(e.key==="Enter")sendTyped()};
+}
 </script>
 </body>
 </html>
