@@ -18,7 +18,8 @@ h1{margin:0;font-size:1.4rem;color:var(--blue)}
 #stage{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:270px;width:100%;background:var(--sand);border-radius:24px;overflow:hidden;padding-bottom:10px}
 #person{font-size:6rem;line-height:1}
 #item{font-size:7rem;line-height:1;transition:transform .5s;transform-origin:bottom center;max-height:100%}
-#item img,#item svg{height:140px;width:auto;border-radius:12px;display:block}
+#item img,#item svg{height:140px;width:auto;max-width:240px;object-fit:contain;border-radius:12px;display:block}
+#person img{height:190px;width:auto;max-width:160px;object-fit:contain;display:block}
 #hint{font-size:2.4rem;font-weight:700;color:var(--blue);text-align:center}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
 #mic{font-size:3rem;width:110px;height:110px;border-radius:50%;border:0;background:#ccc;cursor:pointer}
@@ -56,23 +57,32 @@ h1{margin:0;font-size:1.4rem;color:var(--blue)}
 
 <script>
 /* ===== AANPASSEN =====
-   w   : het woord. Gebruik de-woorden (de verkoper zegt "Past de ...?").
-   alt : woorden die de spraakherkenning soms hoort in plaats van het juiste woord.
-   img : optioneel een foto-URL (directe link naar een .jpg/.png). Leeg = tekening.
-   Voor een foto uit Google Drive: https://drive.google.com/thumbnail?id=BESTANDS-ID&sz=w600
-   (bestand gedeeld als "iedereen met de link"). */
+   EIGEN AFBEELDINGEN: zet ze in de map "img" naast dit bestand.
+   Naam = woord-kleur, bv.  img/trui-rood.jpg   img/sok-zwart.png
+   De kleur vul je hieronder in bij "kleur" (precies zoals in de bestandsnaam).
+   Laat je "kleur" leeg, dan zoekt het spel gewoon img/trui.jpg.
+   .jpg, .jpeg, .png en .webp mogen allemaal. Geen afbeelding gevonden = tekening.
+   Let op: kleine letters, geen spaties.
+   Optioneel: img/verkoper.png = de persoon links in de winkel.
+
+   w     : het woord. Gebruik de-woorden (de verkoper zegt "Past de ...?").
+   kleur : de kleur van het kledingstuk op de foto (ook bruikbaar voor een latere kleuroefening).
+   alt   : woorden die de spraakherkenning soms hoort in plaats van het juiste woord.
+   img   : optioneel een volledige foto-URL; die gaat voor op de map "img". */
 const ITEMS=[
- {w:"sok",  alt:["sock","zok","sog","zog"],  img:""},
- {w:"trui", alt:["truij","trui's","truy"],   img:""},
- {w:"broek",alt:["broeke","broeck"],         img:""},
- {w:"jurk", alt:["jurrk","yurk"],            img:""},
- {w:"rok",  alt:["rock","rog","rook","roc"], img:""},
- {w:"riem", alt:["rieme","riehm"],           img:""},
- {w:"jas",  alt:["jazz","jaz","jass"],       img:""}
+ {w:"sok",   kleur:"zwart", alt:["sock","zok","sog","zog"],  img:""},
+ {w:"trui",  kleur:"rood",  alt:["truij","trui's","truy"],   img:""},
+ {w:"broek", kleur:"",      alt:["broeke","broeck"],         img:""},
+ {w:"jurk",  kleur:"",      alt:["jurrk","yurk"],            img:""},
+ {w:"rok",   kleur:"",      alt:["rock","rog","rook","roc"], img:""},
+ {w:"riem",  kleur:"",      alt:["rieme","riehm"],           img:""},
+ {w:"jas",   kleur:"",      alt:["jazz","jaz","jass"],       img:""}
 ];
 const ROUNDS=7;          // aantal rondes
 const SILENCE_MS=12000;  // na zoveel ms stilte herhaalt de verkoper de vraag
 const MAX_REPEATS=2;     // daarna stopt de microfoon en moet de cursist op 🎤 drukken
+const IMG_DIR="img/";
+const EXTS=["jpg","jpeg","png","webp","avif"];
 /* ===================== */
 
 const DRAW={
@@ -171,11 +181,26 @@ async function askAgain(reset=true){
  if(phase===p)startAnswer();
 }
 
+/* ---------- afbeeldingen ---------- */
+const found={}; // woord -> werkende afbeelding-URL of null
+function tryLoad(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(src);im.onerror=()=>r(null);im.src=src})}
+async function findImg(name,url,kleur){
+ if(name in found)return found[name];
+ const k=(kleur||"").trim().toLowerCase();
+ const bases=(k?[name+"-"+k]:[]).concat(name);
+ const list=[url,...bases.flatMap(b=>EXTS.map(e=>IMG_DIR+b+"."+e))].filter(Boolean);
+ for(const s of list){if(await tryLoad(s)){found[name]=s;return s}}
+ return found[name]=null;
+}
+async function loadImages(){
+ await Promise.all([...ITEMS.map(it=>findImg(it.w,it.img,it.kleur)),findImg("verkoper")]);
+ if(found.verkoper){const p=$("person");p.innerHTML="";const im=new Image();im.alt="verkoper";im.src=found.verkoper;p.appendChild(im)}
+}
+
 /* ---------- spel ---------- */
 function drawItem(){
- const it=cur,box=$("item");
- if(it.img){box.innerHTML="";const im=new Image();im.alt=it.w;im.src=it.img;
-  im.onerror=()=>{box.innerHTML=DRAW[it.w]||"❓"};box.appendChild(im)}
+ const it=cur,box=$("item"),src=found[it.w];
+ if(src){box.innerHTML="";const im=new Image();im.alt=it.w;im.src=src;box.appendChild(im)}
  else box.innerHTML=DRAW[it.w]||"❓";
  box.style.transform="scale(1)";
 }
@@ -269,7 +294,8 @@ $("start").onclick=()=>{
  $("start").style.display="none";$("game").style.display="flex";
  if(!SR)showTyped();
  if("speechSynthesis" in window){speechSynthesis.speak(new SpeechSynthesisUtterance(""))}
- begin();
+ $("bubble").textContent="…";
+ loadImages().then(begin);
 };
 $("again").onclick=()=>{if(phase==="done")begin();else askAgain(true)};
 $("mic").onclick=()=>{if(asking()){repeats=0;startAnswer()}};
