@@ -252,7 +252,7 @@ async function onSilence(){
 function question(p){
  if(p==="tap")return "Waar is de "+(cur.metKleur?adjOf(cur.kleur)+" ":"")+cur.w+"?";
  if(p==="word")return EXS[ex].kleur?"Wat is dit? Zeg ook de kleur.":"Wat is dit?";
- if(p==="item")return "Wat zoekt u?";
+ if(p==="item")return "Kan ik u helpen?";
  if(p==="size")return "Past de "+nm()+"?";
  if(p==="pay")return "Dat is "+price+" euro.";
  return "";
@@ -460,7 +460,7 @@ async function newRound(g){
   await say((first?"Dag! ":"")+question("word"));
  }else{
   phase="item";$("hint").textContent="Ik zoek een …";
-  await say(first?"Dag! Welkom in de winkel. Wat zoekt u?":"Wat zoekt u?");
+  await say(first?"Dag! Welkom in de winkel. Kan ik u helpen?":"Kan ik u helpen?");
  }
  if(g===gen)startAnswer();
 }
