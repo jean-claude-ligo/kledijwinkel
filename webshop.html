@@ -171,7 +171,7 @@ async function load(){
  for(const it of ITEMS)for(const k of it.kleuren||[])
   jobs.push(findImg(it.w+"-"+k).then(src=>src&&{
    id:it.w+"-"+k,w:it.w,item:it,kleur:k,src,
-   naam:cap(adjOf(k))+" "+(it.w==="sok"?it.mv:it.w),
+   naam:cap(adjOf(k))+" "+(it.zeg||it.w),
    prijs:it.prijzen[hash(it.w+"-"+k)%it.prijzen.length],
    maten:it.maten||MATEN_KLEDING
   }));
