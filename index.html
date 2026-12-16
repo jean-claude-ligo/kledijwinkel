@@ -26,9 +26,9 @@ button{font-family:inherit}
 .ex{display:flex;align-items:center;gap:16px;padding:14px 18px;border:3px solid var(--blue);border-radius:20px;background:#fff;cursor:pointer;text-align:left;color:var(--ink)}
 .ex:hover,.ex:focus-visible{background:#f3fbfb;outline:3px solid var(--turq);outline-offset:2px}
 .ex .n{flex:none;width:64px;height:64px;border-radius:50%;background:var(--blue);color:#fff;font-size:2rem;font-weight:700;display:grid;place-items:center}
-.ex[data-ex="1"] .n{background:var(--mint);color:var(--ink)}
-.ex[data-ex="2"] .n,.ex[data-ex="3"] .n{background:var(--turq)}
-.ex[data-ex="6"] .n{background:var(--yellow);color:var(--ink)}
+.ex[data-ex="1"] .n,.ex[data-ex="2"] .n{background:var(--mint);color:var(--ink)}
+.ex[data-ex="3"] .n,.ex[data-ex="4"] .n{background:var(--turq)}
+.ex[data-ex="7"] .n{background:var(--yellow);color:var(--ink)}
 #shop{text-decoration:none}#shop .n{background:var(--orange)}
 .ex .t{font-size:1.5rem;font-weight:700;display:flex;flex-direction:column;gap:2px}
 .ex small{font-size:1.15rem;font-weight:400;color:var(--grey)}
@@ -36,12 +36,13 @@ button{font-family:inherit}
 </style>
 <div id="menu">
   <button class="ex" data-ex="1"><span class="n">1</span><span class="t">Luisteren<small>👂 “Waar is de broek?” 👆</small></span></button>
-  <button class="ex" data-ex="2"><span class="n">2</span><span class="t">Woorden<small>“Een broek.”</small></span></button>
-  <button class="ex" data-ex="3"><span class="n">3</span><span class="t">Kleuren<small>“Een groene broek.”</small></span></button>
-  <button class="ex" data-ex="4"><span class="n">4</span><span class="t">In de winkel<small>“Ik zoek een broek.” – “Te groot.”</small></span></button>
-  <button class="ex" data-ex="5"><span class="n">5</span><span class="t">In de winkel met kleur<small>“Ik zoek een groene broek.”</small></span></button>
-  <button class="ex" data-ex="6"><span class="n">6</span><span class="t">Betalen<small>“Ik betaal 25 euro.”</small></span></button>
-  <a class="ex" id="shop" href="webshop.html"><span class="n">7</span><span class="t">Webshop<small>🛒 Zoek: een groene broek, maat 46</small></span></a>
+  <button class="ex" data-ex="2"><span class="n">2</span><span class="t">Luisteren met kleur<small>👂 “Waar is de groene broek?” 👆</small></span></button>
+  <button class="ex" data-ex="3"><span class="n">3</span><span class="t">Woorden<small>“Een broek.”</small></span></button>
+  <button class="ex" data-ex="4"><span class="n">4</span><span class="t">Kleuren<small>“Een groene broek.”</small></span></button>
+  <button class="ex" data-ex="5"><span class="n">5</span><span class="t">In de winkel<small>“Ik zoek een broek.” – “Te groot.”</small></span></button>
+  <button class="ex" data-ex="6"><span class="n">6</span><span class="t">In de winkel met kleur<small>“Ik zoek een groene broek.”</small></span></button>
+  <button class="ex" data-ex="7"><span class="n">7</span><span class="t">Betalen<small>“Ik betaal 25 euro.”</small></span></button>
+  <a class="ex" id="shop" href="webshop.html"><span class="n">8</span><span class="t">Webshop<small>🛒 Zoek: een groene broek, maat 46</small></span></a>
   <a id="all" href="#">Alle oefeningen</a>
 </div>
 
@@ -96,21 +97,21 @@ button{font-family:inherit}
 <script>
 /* ===== AANPASSEN =====
    OEFENINGEN (elk met een eigen link, handig voor een QR-code):
-     .../kledijwinkel/#oefening1  luisteren          hoort "Waar is de (groene) broek?" en tikt op de foto
-     .../kledijwinkel/#oefening2  woorden            "Een broek."
-     .../kledijwinkel/#oefening3  kleuren            "Een groene broek."
-     .../kledijwinkel/#oefening4  in de winkel       "Ik zoek een broek." – "Te groot."
-     .../kledijwinkel/#oefening5  winkel met kleur   "Ik zoek een groene broek." – "Te klein."
-     .../kledijwinkel/#oefening6  betalen            ... + "Ik betaal 25 euro."
+     .../kledijwinkel/#oefening1  luisteren          hoort "Waar is de broek?" en tikt op de foto
+     .../kledijwinkel/#oefening2  luisteren + kleur  hoort "Waar is de groene broek?" en tikt op de foto
+     .../kledijwinkel/#oefening3  woorden            "Een broek."
+     .../kledijwinkel/#oefening4  kleuren            "Een groene broek."
+     .../kledijwinkel/#oefening5  in de winkel       "Ik zoek een broek." – "Te groot."
+     .../kledijwinkel/#oefening6  winkel met kleur   "Ik zoek een groene broek." – "Te klein."
+     .../kledijwinkel/#oefening7  betalen            ... + "Ik betaal 25 euro."
      .../kledijwinkel/webshop.html  webshop          zelf het juiste artikel en de juiste maat zoeken
    Zonder #oefeningX ziet de cursist het menu met alle oefeningen.
 
    KLEDING, KLEUREN, PRIJZEN en MATEN staan in het bestand kleding.js
    (dat gebruikt ook de webshop). Nieuwe foto? Pas kleding.js aan.
-   Optioneel: img/verkoper.png = de persoon in de winkel (oefening 4–6). */
-const ROUNDS=7;          // aantal rondes per oefening (oefening 2–6)
-const LUISTER_RONDES=8;  // aantal rondes in oefening 1 (luisteren)
-const LUISTER_KLEUR_VANAF=5; // vanaf deze ronde zegt de verkoper ook de kleur
+   Optioneel: img/verkoper.png = de persoon in de winkel (oefening 5–7). */
+const ROUNDS=7;          // aantal rondes per oefening (oefening 3–7)
+const LUISTER_RONDES=8;  // aantal rondes in oefening 1 en 2 (luisteren)
 const LUISTER_FOTOS=4;   // aantal kledingstukken om uit te kiezen
 const PAUZE_MS=3000;     // zo lang (ms) wacht het spel na een pauze op de rest van de zin
 const SILENCE_MS=15000;  // na zoveel ms stilte herhaalt de verkoper de vraag
@@ -133,11 +134,12 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const ARTS=["een","n","1","één","eén","en"];
 const EXS={
  1:{t:"Luisteren",kleur:false,winkel:false,luister:true},
- 2:{t:"Woorden",kleur:false,winkel:false},
- 3:{t:"Kleuren",kleur:true,winkel:false},
- 4:{t:"In de winkel",kleur:false,winkel:true},
- 5:{t:"In de winkel met kleur",kleur:true,winkel:true},
- 6:{t:"Betalen",kleur:true,winkel:true,betalen:true}
+ 2:{t:"Luisteren met kleur",kleur:true,winkel:false,luister:true},
+ 3:{t:"Woorden",kleur:false,winkel:false},
+ 4:{t:"Kleuren",kleur:true,winkel:false},
+ 5:{t:"In de winkel",kleur:false,winkel:true},
+ 6:{t:"In de winkel met kleur",kleur:true,winkel:true},
+ 7:{t:"Betalen",kleur:true,winkel:true,betalen:true}
 };
 const total=()=>EXS[ex].luister?LUISTER_RONDES:ROUNDS;
 let ex=1,gen=0,loaded=false,order=[],sizes=[],round=0,cur=null,size=null,price=0,phase="idle",rec=null,voice=null;
@@ -300,7 +302,7 @@ function variants(){ // alle kledingstukken in alle kleuren waarvan er een foto 
  return v;
 }
 function buildListenRound(){
- const metKleur=round>=LUISTER_KLEUR_VANAF-1;
+ const metKleur=!!EXS[ex].kleur;
  const n=Math.min(LUISTER_FOTOS,ITEMS.length);
  let opts,t;
  const cv=variants().filter(v=>v.kleur);
@@ -512,7 +514,7 @@ function home(){
 
 /* ---------- menu en knoppen ---------- */
 function showMenu(){
- const m=location.hash.match(/^#oefening([1-6])$/);
+ const m=location.hash.match(/^#oefening([1-7])$/);
  document.querySelectorAll(".ex").forEach(b=>b.style.display=!m||b.dataset.ex===m[1]?"":"none");
  $("all").style.display=m?"block":"none";
 }
