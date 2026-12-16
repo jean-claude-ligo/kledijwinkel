@@ -153,13 +153,16 @@ const norm=s=>s.toLowerCase().replace(/[.,!?;:'"’]/g," ").replace(/\s+/g," ").
 const ALIAS={rose:"roze",roos:"roze"}; // zo schrijft de spraakherkenning het soms
 const tok=a=>norm(a.replace(/€/g," euro ")).split(" ").map(x=>ALIAS[x]||x);
 const close=(a,b)=>a===b||(b.length>3&&lev(a,b)<=1);
-const isItem=(x,it)=>x===it.w||it.alt.includes(x)||(it.w.length>3&&lev(x,it.w)<=1);
+const noun=it=>it.zeg||it.w;                 // wat de cursist zegt: "broek", "sokken"
+const pl=it=>!!it.meervoud;                  // meervoud? -> geen "een", "zijn", "passen"
+const een=it=>pl(it)?"":"een ";
+const isItem=(x,it)=>{const wd=noun(it);return x===wd||it.alt.includes(x)||(wd.length>3&&lev(x,wd)<=1)};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const asking=()=>["word","item","size","pay"].includes(phase);
 const adjOf=k=>KLEUR_E[k]||k+"e";
-const nm=()=>(EXS[ex].kleur&&cur.kleur?adjOf(cur.kleur)+" ":"")+cur.w;   // "rode trui" of "trui"
+const nm=()=>(EXS[ex].kleur&&cur.kleur?adjOf(cur.kleur)+" ":"")+noun(cur);   // "rode trui", "trui", "gele sokken"
 
 // getallen: "25", "vijfentwintig", "tweeëntwintig" -> 25, 22
 const UN={nul:0,een:1,"één":1,twee:2,drie:3,vier:4,vijf:5,zes:6,zeven:7,acht:8,negen:9,tien:10,elf:11,twaalf:12,
@@ -250,10 +253,10 @@ async function onSilence(){
  else{stopListen();$("mic").classList.add("wait");$("heard").textContent="Druk op 🎤 en praat."}
 }
 function question(p){
- if(p==="tap")return "Waar is de "+(cur.metKleur?adjOf(cur.kleur)+" ":"")+cur.w+"?";
+ if(p==="tap")return "Waar "+(pl(cur)?"zijn":"is")+" de "+(cur.metKleur?adjOf(cur.kleur)+" ":"")+noun(cur)+"?";
  if(p==="word")return EXS[ex].kleur?"Wat is dit? Zeg ook de kleur.":"Wat is dit?";
  if(p==="item")return "Kan ik u helpen?";
- if(p==="size")return "Past de "+nm()+"?";
+ if(p==="size")return (pl(cur)?"Passen":"Past")+" de "+nm()+"?";
  if(p==="pay")return "Dat is "+price+" euro.";
  return "";
 }
@@ -287,7 +290,7 @@ async function loadImages(){
 }
 function drawItem(){
  const box=$("item"),src=found[keyOf(cur,cur.kleur)];
- if(src){box.innerHTML="";const im=new Image();im.alt=cur.w;im.src=src;box.appendChild(im)}
+ if(src){box.innerHTML="";const im=new Image();im.alt=noun(cur);im.src=src;box.appendChild(im)}
  else box.innerHTML=DRAW[cur.w]||"❓";
  box.style.transform="scale(1)";
 }
@@ -332,7 +335,7 @@ function buildListenRound(){
  const grid=$("grid");grid.innerHTML="";
  shuffle(opts).forEach(v=>{
   const b=document.createElement("button");b.className="card";b.innerHTML=pictureHTML(v);
-  b.setAttribute("aria-label",(v.kleur?adjOf(v.kleur)+" ":"")+v.w);
+  b.setAttribute("aria-label",(v.kleur?adjOf(v.kleur)+" ":"")+noun(v));
   b.onclick=()=>tap(b,v);grid.appendChild(b);
  });
 }
@@ -342,7 +345,7 @@ async function tap(b,v){
  const good=v.w===cur.w&&(!cur.metKleur||v.kleur===cur.kleur);
  if(good){
   phase="busy";b.classList.add("ok");flash("ok");
-  const naam=(cur.metKleur?adjOf(cur.kleur)+" ":"")+cur.w;
+  const naam=(cur.metKleur?adjOf(cur.kleur)+" ":"")+noun(cur);
   $("bubble").textContent="👍";
   await say("Ja! De "+naam+".",false);if(g!==gen)return;
   return next(g);
@@ -375,10 +378,12 @@ function sItem(t){ // "ik zoek een (rode) trui"
  if(otherItem(t))return "wrong";
  const iW=findItem(t);if(iW<0)return "none";
  const iI=t.indexOf("ik"),iZ=t.findIndex((x,i)=>i>iI&&close(x,"zoek")),iE=t.findIndex((x,i)=>i>iZ&&ARTS.includes(x));
- const frame=iI>=0&&iZ>iI&&iE>iZ&&iW>iE;
+ // meervoud ("ik zoek sokken"): geen "een" nodig
+ const start=pl(cur)?iZ:iE;
+ const frame=iI>=0&&iZ>iI&&(pl(cur)?!(iE>iZ&&iE<iW):iE>iZ)&&iW>start;
  if(!EXS[ex].kleur)return frame?"good":"near";
  const c=colorState(t,iW);if(c!=="ok")return fromColor(c);
- return frame&&iW-1>iE?"good":"near";
+ return frame&&iW-1>start?"good":"near";
 }
 function sSize(t){ // "te groot" / "te klein"
  const other=size==="groot"?"klein":"groot";
@@ -398,8 +403,8 @@ function sPay(t){ // "ik betaal 25 euro" (soepel: juiste prijs + "betaal" of "eu
 }
 const STATE={word:sWord,item:sItem,size:sSize,pay:sPay};
 function model(p){
- if(p==="word")return "een "+nm();
- if(p==="item")return "ik zoek een "+nm();
+ if(p==="word")return een(cur)+nm();
+ if(p==="item")return "ik zoek "+een(cur)+nm();
  if(p==="size")return "te "+size;
  if(p==="pay")return "ik betaal "+price+" euro";
 }
@@ -456,10 +461,10 @@ async function newRound(g){
  repeats=0;drawItem();
  const first=round===0;
  if(!EXS[ex].winkel){
-  phase="word";$("hint").textContent=EXS[ex].kleur?"Een … …":"Een …";
+  phase="word";$("hint").textContent=(pl(cur)?"":"Een ")+(EXS[ex].kleur?"… …":"…");
   await say((first?"Dag! ":"")+question("word"));
  }else{
-  phase="item";$("hint").textContent="Ik zoek een …";
+  phase="item";$("hint").textContent=pl(cur)?"Ik zoek …":"Ik zoek een …";
   await say(first?"Dag! Welkom in de winkel. Kan ik u helpen?":"Kan ik u helpen?");
  }
  if(g===gen)startAnswer();
@@ -486,7 +491,7 @@ async function handle(alts){
  if(p==="item"){
   $("item").style.transform=size==="groot"?"scale(1.7)":"scale(.45)";
   $("hint").textContent="Te groot of te klein?";
-  await say("Ja! Een "+nm()+". Alstublieft. Past de "+nm()+"?");if(g!==gen)return;
+  await say("Ja! "+cap(een(cur)+nm())+". Alstublieft. "+question("size"));if(g!==gen)return;
   phase="size";startAnswer();return;
  }
  if(p==="size"){
@@ -494,7 +499,8 @@ async function handle(alts){
   await say("Goed zo! Te "+size+".");if(g!==gen)return;
   if(!EXS[ex].betalen)return next(g);
   flash();$("item").style.transform="scale(1)";$("hint").textContent="";
-  await say("Hier is een "+(size==="groot"?"kleinere":"grotere")+". Die past!");if(g!==gen)return;
+  const kg=size==="groot"?"kleinere":"grotere";
+  await say(pl(cur)?"Hier zijn "+kg+" "+noun(cur)+". Die passen!":"Hier is een "+kg+". Die past!");if(g!==gen)return;
   $("price").textContent="€ "+price;$("price").style.display="block";
   $("hint").textContent="Ik betaal … euro.";
   await say(question("pay"));if(g!==gen)return;
