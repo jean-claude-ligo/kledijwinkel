@@ -23,7 +23,8 @@ const ITEMS=[
  {w:"jurk",  mv:"jurken",  kleuren:["blauw","groen","zwart","wit"],   prijzen:[30,40,45,50], maten:MATEN_KLEDING,                   alt:["jurrk","yurk"]},
  {w:"rok",   mv:"rokken",  kleuren:["blauw","roze","bruin","groen"],  prijzen:[20,25,30],    maten:MATEN_KLEDING,                   alt:["rock","rog","rook","roc"]},
  {w:"riem",  mv:"riemen",  kleuren:["bruin","wit","zwart","blauw"],   prijzen:[10,12,15],    maten:["80","85","90","95","100","105"], alt:["rieme","riehm"]},
- {w:"jas",   mv:"jassen",  kleuren:["grijs","zwart","groen","rood"],  prijzen:[35,40,45,50], maten:MATEN_KLEDING,                   alt:["jazz","jaz","jass"]}
+ {w:"jas",   mv:"jassen",  kleuren:["grijs","zwart","groen","rood"],  prijzen:[35,40,45,50], maten:MATEN_KLEDING,                   alt:["jazz","jaz","jass"]},
+ {w:"bloes", mv:"bloezen", kleuren:["wit","zwart","paars","rood"],  prijzen:[20,25,30,35], maten:MATEN_KLEDING,                   alt:["blouse","bloese","bloeze","blous"]}
 ];
 // kleur -> vorm met -e ("een rode trui"). Nieuwe kleur? Voeg ze hier toe.
 const KLEUR_E={zwart:"zwarte",geel:"gele",rood:"rode",groen:"groene",blauw:"blauwe",paars:"paarse",
